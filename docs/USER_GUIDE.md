@@ -22,7 +22,7 @@ For API-key mode, open **Model settings** in the header:
 
 In API-key mode, green means a key is configured for the selected provider, through the dialog or the server environment. Red means no key is configured. The masked saved-key indicator confirms a key is present without returning the stored secret to the browser. Saving settings does **not** make a paid test request or verify that the key/model works. In Codex mode, green means managed authentication was detected; it does not guarantee model access or remaining allowance.
 
-App defaults are `claude-fable-5-1` for Anthropic and `gpt-6-astra` for OpenAI. These are configurable defaults, not a promise of provider availability. Use an accessible model ID if your provider rejects the default. There is no silent provider/model fallback or local inference backend.
+App defaults are `claude-fable-5-2` for Anthropic and `gpt-6.2-astra` for OpenAI. These are configurable defaults, not a promise of provider availability. Use an accessible model ID if your provider rejects the default. There is no silent provider/model fallback or local inference backend.
 
 ### Session entry or persistent configuration
 

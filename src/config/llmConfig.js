@@ -1,5 +1,4 @@
-const DEFAULT_MODEL = 'claude-fable-5-1'
-const DEFAULT_CREATIVE_MODEL = 'claude-fable-5-1'
+export const DEFAULT_OPENAI_MODEL = 'gpt-6.2-astra'
 
 export function getAnthropicModelForTask(task, env = {}) {
   const normalizedTask = String(task || '').toUpperCase()
@@ -15,9 +14,5 @@ export function getAnthropicModelForTask(task, env = {}) {
     return env.VITE_ANTHROPIC_MODEL
   }
 
-  if (task === 'creative') {
-    return DEFAULT_CREATIVE_MODEL
-  }
-
-  return DEFAULT_MODEL
+  return 'claude-fable-5-2'
 }

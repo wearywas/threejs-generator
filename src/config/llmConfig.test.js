@@ -8,12 +8,12 @@ describe('getAnthropicModelForTask', () => {
     expect(getAnthropicModelForTask('creative', env)).toBe('new-creative')
     expect(getAnthropicModelForTask('edit', env)).toBe('new-global')
   })
-  it('defaults creative generation to Claude Fable 5.1', () => {
-    expect(getAnthropicModelForTask('creative', {})).toBe('claude-fable-5-1')
+  it('defaults creative generation to Claude Fable 5.2', () => {
+    expect(getAnthropicModelForTask('creative', {})).toBe('claude-fable-5-2')
   })
 
-  it.each(['spec', 'convert', 'animate', 'edit', 'test'])('defaults %s to Claude Fable 5.1 unless overridden', task => {
-    expect(getAnthropicModelForTask(task, {})).toBe('claude-fable-5-1')
+  it.each(['spec', 'convert', 'animate', 'edit', 'test'])('defaults %s to Claude Fable 5.2 unless overridden', task => {
+    expect(getAnthropicModelForTask(task, {})).toBe('claude-fable-5-2')
   })
 
   it('prefers task-specific overrides before the global override', () => {

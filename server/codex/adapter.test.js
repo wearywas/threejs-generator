@@ -94,6 +94,15 @@ describe('private adapter connection and login', () => {
     expect(unknown.rpcFactory).not.toHaveBeenCalled()
   })
 
+  it('prefers GPT-6.2 Astra when both Astra versions are visible', async () => {
+    const ctx = setup()
+    const catalog = modelCatalog()
+    catalog.data.push({ ...catalog.data[0], id: 'gpt-6.2-astra', model: 'gpt-6.2-astra', displayName: 'GPT-6.2 Astra' })
+    ctx.setCatalog(catalog)
+    expect((await ctx.adapter.connect()).defaultModel).toBe('gpt-6.2-astra')
+    expect(ctx.calls.some(call => call.method === 'turn/start')).toBe(false)
+  })
+
   it('requires explicit model selection when the preferred model is absent', async () => {
     const ctx = setup()
     const catalog = modelCatalog()

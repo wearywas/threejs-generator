@@ -36,7 +36,7 @@ try {
   await expect(keyInput).not.toHaveAccessibleDescription(/Key configured/)
   await page.getByLabel('Provider', { exact: true }).selectOption('openai')
   await expect(keyInput).toHaveAttribute('placeholder', /^\*+$/)
-  await expect(page.getByLabel('Model ID', { exact: true })).toHaveAttribute('placeholder', 'gpt-6-astra')
+  await expect(page.getByLabel('Model ID', { exact: true })).toHaveAttribute('placeholder', 'gpt-6.2-astra')
   await page.reload()
   await page.waitForLoadState('networkidle')
   await page.getByText('Model settings', { exact: false }).first().click()
@@ -69,7 +69,7 @@ try {
     if (request.task === 'creative') {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({
         text: 'function createAsset(THREE, seed, textures, params, addons) { const root = new THREE.Group(); root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial())); return { root }; }',
-        provider: 'openai', model: 'gpt-6-astra', usage: {}
+        provider: 'openai', model: 'gpt-6.2-astra', usage: {}
       }) })
     }
     await new Promise(resolve => setTimeout(resolve, 2000))

@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, rmdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { DEFAULT_OPENAI_MODEL } from '../../src/config/llmConfig.js'
 import { ModelError } from '../modelErrors.js'
 import { createCodexRpc, probeCodexVersion } from './rpc.js'
 import { taskFormat, supportsCodexTask, decodeTaskResult } from './taskFormats.js'
@@ -62,7 +63,7 @@ export function createCodexAdapter({ executable, env = process.env, rpcFactory =
   function status() { return { ...cached, models: cached.models.map(model => ({ ...model })) } }
   function setStatus(state, models = []) {
     cached = { state, message: STATUS_MESSAGES[state], models,
-      defaultModel: models.some(model => model.id === 'gpt-6-astra') ? 'gpt-6-astra' : null }
+      defaultModel: [DEFAULT_OPENAI_MODEL, 'gpt-6-astra'].find(id => models.some(model => model.id === id)) ?? null }
   }
   function removeDirectory(directory) {
     if (!directory) return

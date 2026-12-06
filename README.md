@@ -31,7 +31,7 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and keep the terminal runnin
 2. Drag to orbit, scroll to zoom, and adjust its controls. These actions are local and free.
 3. Choose **Save to Library** to keep a named copy, or **Download GLB** to take it into Blender.
 
-To generate your own asset, choose a connection:
+To generate your own asset, open **Model settings**. The API defaults are **GPT-6.2 Astra** (`gpt-6.2-astra`) and **Claude Fable 5.2** (`claude-fable-5-2`). Existing model overrides take precedence. The experimental Codex connection offers the models in your connected account’s catalog.
 
 | Connection | Setup | Usage |
 | --- | --- | --- |

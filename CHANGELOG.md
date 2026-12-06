@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05
+
+- Updated the OpenAI and Anthropic API defaults to GPT-6.2 Astra and Claude Fable 5.2. Codex prefers GPT-6.2 Astra when its connected catalog includes it.
+- Corrected the architectural generation example to frame transparent windows with open centers and leave doorways clear down to the floor.
+
 ## Unreleased — first public release
 
 - Opt-in experimental Codex connection with separate managed ChatGPT sign-in, available Codex allowance, exact-runtime compatibility checks, and the existing Generate/edit/controls/animation workflow. OpenAI/Anthropic API-key mode remains available. See [setup and limitations](docs/CODEX_SETUP.md).

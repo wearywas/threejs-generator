@@ -21,6 +21,34 @@ function createSwayExample() {
 }
 
 describe('getCodeSystemPrompt', () => {
+  it.each([1.2, 6])('keeps sightlines clear in the %sm facade example', width => {
+    const section = getCodeSystemPrompt([], { assetFamily: 'smallBuilding' }).split('### Building a Simple House/Office')[1]
+    const example = section.match(/```javascript\s*([\s\S]*?)```/)[1]
+    const materials = {
+      stylizedPBR: color => new THREE.MeshStandardMaterial({ color }),
+      glass: (color, options) => new THREE.MeshStandardMaterial({ color, transparent: true, ...options }),
+    }
+    const build = new Function('THREE', 'addons', example + '\nreturn buildFacade;')(THREE, { materials })
+    const facade = build(width, 3.2, width > 2)
+    facade.updateMatrixWorld(true)
+    function hits(x, y, z) {
+      const ray = new THREE.Raycaster(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 0, -Math.sign(z)))
+      return ray.intersectObject(facade).map(hit => hit.object.material)
+    }
+    const windowX = width > 2 ? -2 : 0
+    for (const z of [-1, 1]) {
+      const pane = hits(windowX + 0.1, 1.6, z)
+      expect(pane).toHaveLength(1)
+      expect(pane[0].transparent).toBe(true)
+      expect(hits(windowX + 0.1, 0.3, z).some(mat => !mat.transparent)).toBe(true)
+      if (width > 2) {
+        expect(hits(0.1, 0.1, z)).toHaveLength(0)
+        expect(hits(0.1, 2, z)).toHaveLength(0)
+        expect(hits(0.1, 2.8, z)).not.toHaveLength(0)
+      }
+    }
+  })
+
   it('keeps the base-pivot sway centered around the existing resting tilt', () => {
     const section = getCodeSystemPrompt().split('**Rotation for Sway:**')[1]
     const example = section.match(/```javascript\s*([\s\S]*?)```/)[1]

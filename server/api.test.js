@@ -25,7 +25,7 @@ async function start(options = {}) {
   return { request, handshake, origin }
 }
 const message = { task: 'creative', system: 'Return source.', messages: [{ role: 'user', content: 'A rock' }], max_tokens: 32000 }
-const reply = { text: 'function createAsset() {}', provider: 'openai', model: 'gpt-6-astra', requestedModel: 'gpt-6-astra', usage: {}, stopReason: 'completed' }
+const reply = { text: 'function createAsset() {}', provider: 'openai', model: 'gpt-6.2-astra', requestedModel: 'gpt-6.2-astra', usage: {}, stopReason: 'completed' }
 
 describe('local API boundary', () => {
   it('allows fifteen minutes for generation and reports expiry as a timeout instead of cancellation', async () => {
@@ -55,7 +55,7 @@ describe('local API boundary', () => {
     let finishStream, sawHeaders, providerCalls = 0
     const gate = new Promise(resolve => { finishStream = resolve })
     const headersReceived = new Promise(resolve => { sawHeaders = resolve })
-    const complete = { type: 'message', role: 'assistant', model: 'claude-fable-5-1', content: [{ type: 'text', text: 'function createAsset() {}' }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 20 } }
+    const complete = { type: 'message', role: 'assistant', model: 'claude-fable-5-2', content: [{ type: 'text', text: 'function createAsset() {}' }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 20 } }
     const provider = createServer(async (req, res) => {
       providerCalls++
       const chunks = []
@@ -71,9 +71,10 @@ describe('local API boundary', () => {
     await new Promise(resolve => provider.listen(0, '127.0.0.1', resolve))
     servers.push(provider)
     const app = await start({ env: { ANTHROPIC_API_KEY: 'synthetic-key' }, requestModel: args => requestModel(args, async (url, options) => {
-      expect(url).toBe('https://api.anthropic.com/v1/messages')
       const response = await fetch(`http://127.0.0.1:${provider.address().port}/`, options)
       sawHeaders()
+      expect(url).toBe('https://api.anthropic.com/v1/messages')
+      expect(JSON.parse(options.body).model).toBe(complete.model)
       return response
     }) })
     const { headers } = await app.handshake()
@@ -100,7 +101,7 @@ describe('local API boundary', () => {
   it('keeps configured keys out of the handshake and uses selected provider server-side', async () => {
     const app = await start({ env: { ANTHROPIC_API_KEY: 'env-private' }, requestModel: async input => {
       expect(input.provider).toBe('openai')
-      expect(input.model).toBe('gpt-6-astra')
+      expect(input.model).toBe('gpt-6.2-astra')
       expect(input.apiKey).toBe('session-private')
       expect(input.maxTokens).toBe(32000)
       return reply
@@ -108,7 +109,8 @@ describe('local API boundary', () => {
     const session = await app.handshake()
     expect(session.body.providers.anthropic.keySource).toBe('environment')
     expect(JSON.stringify(session.body)).not.toContain('env-private')
-    const saved = await app.request('/api/settings', { method: 'POST', headers: session.headers, body: JSON.stringify({ provider: 'openai', model: 'gpt-6-astra', apiKey: 'session-private' }) })
+    expect(session.body.providers.openai.model).toBe('gpt-6.2-astra')
+    const saved = await app.request('/api/settings', { method: 'POST', headers: session.headers, body: JSON.stringify({ provider: 'openai', apiKey: 'session-private' }) })
     expect(saved.status).toBe(200)
     expect(JSON.stringify(await saved.json())).not.toContain('session-private')
     const generated = await app.request('/api/message', { method: 'POST', headers: session.headers, body: JSON.stringify(message) })

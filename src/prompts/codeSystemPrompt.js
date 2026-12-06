@@ -897,98 +897,53 @@ For buildings (houses, offices, warehouses, towers), use a **Shape Grammar + Add
 ### Building a Simple House/Office
 
 \`\`\`javascript
-// Define architectural rules (style-dependent)
-const FLOOR_HEIGHT = 3.2;       // meters
-const BAY_WIDTH = 2.0;          // window spacing
-const WALL_DEPTH = 0.2;
-const WINDOW_WIDTH = 1.0;
-const WINDOW_HEIGHT = 1.5;
-const SILL_HEIGHT = 0.9;        // floor to window bottom
-const DOOR_WIDTH = 1.2;
-const DOOR_HEIGHT = 2.2;
-
-// Materials
+// Local facade coordinates: x spans the bay, y=0 is the floor, +Z faces out.
 const wallMat = addons.materials.stylizedPBR('#E0E0E0', { roughness: 0.8 });
 const trimMat = addons.materials.stylizedPBR('#404040', { roughness: 0.5 });
 const glassMat = addons.materials.glass('#88CCFF', { opacity: 0.3 });
+glassMat.side = THREE.DoubleSide;
 
-// Apply brick texture with proper scaling
-addons.textures.applyScaled(wallMat, 'brick', buildingWidth, FLOOR_HEIGHT, {
-  textureSize: 1,
-  brickColor: '#8B4513'
-});
-
-// ADDITIVE ASSEMBLY: Create window bay (walls around opening)
-function createWindowBay(bayWidth, floorHeight) {
+function createBay(width, height, doorway) {
   const bay = new THREE.Group();
-  
-  const headerHeight = floorHeight - SILL_HEIGHT - WINDOW_HEIGHT;
-  const sideWidth = (bayWidth - WINDOW_WIDTH) / 2;
-  
-  // Bottom sill panel
-  const sill = new THREE.Mesh(
-    new THREE.BoxGeometry(bayWidth, SILL_HEIGHT, WALL_DEPTH),
-    wallMat
-  );
-  sill.position.set(bayWidth/2, SILL_HEIGHT/2, 0);
-  bay.add(sill);
-  
-  // Top header panel
-  const header = new THREE.Mesh(
-    new THREE.BoxGeometry(bayWidth, headerHeight, WALL_DEPTH),
-    wallMat
-  );
-  header.position.set(bayWidth/2, SILL_HEIGHT + WINDOW_HEIGHT + headerHeight/2, 0);
-  bay.add(header);
-  
-  // Left/right side panels
-  const leftPanel = new THREE.Mesh(
-    new THREE.BoxGeometry(sideWidth, WINDOW_HEIGHT, WALL_DEPTH),
-    wallMat
-  );
-  leftPanel.position.set(sideWidth/2, SILL_HEIGHT + WINDOW_HEIGHT/2, 0);
-  bay.add(leftPanel);
-  
-  const rightPanel = leftPanel.clone();
-  rightPanel.position.x = bayWidth - sideWidth/2;
-  bay.add(rightPanel);
-  
-  // Window frame + glass (in the opening)
-  const frame = new THREE.Mesh(
-    new THREE.BoxGeometry(WINDOW_WIDTH + 0.1, WINDOW_HEIGHT + 0.1, 0.06),
-    trimMat
-  );
-  frame.position.set(bayWidth/2, SILL_HEIGHT + WINDOW_HEIGHT/2, WALL_DEPTH * 0.1);
-  bay.add(frame);
-  
-  const glass = new THREE.Mesh(
-    new THREE.PlaneGeometry(WINDOW_WIDTH - 0.1, WINDOW_HEIGHT - 0.1),
-    glassMat
-  );
-  glass.position.set(bayWidth/2, SILL_HEIGHT + WINDOW_HEIGHT/2, WALL_DEPTH * 0.15);
+  const opening = Math.min(doorway ? 1.2 : 1.0, width * 0.8);
+  const bottom = doorway ? 0 : height * 0.28;
+  const top = doorway ? Math.min(2.2, height * 0.9) : height * 0.76;
+  const side = (width - opening) / 2;
+
+  // Set panels by their edges so adjacent pieces meet at the opening.
+  function panel(x0, x1, y0, y1, depth, material) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, depth), material);
+    mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0);
+    bay.add(mesh);
+  }
+  panel(0, side, 0, height, 0.2, wallMat);
+  panel(width - side, width, 0, height, 0.2, wallMat);
+  panel(side, width - side, top, height, 0.2, wallMat);
+  if (doorway) return bay; // Leave the entry open all the way to floor level.
+  panel(side, width - side, 0, bottom, 0.2, wallMat);
+
+  // Four rails around one recessed pane; the opening stays clear from both sides.
+  const rail = Math.min(0.05, opening / 8, (top - bottom) / 8);
+  const left = side + rail, right = width - side - rail;
+  panel(side, left, bottom, top, 0.12, trimMat);
+  panel(right, width - side, bottom, top, 0.12, trimMat);
+  panel(left, right, bottom, bottom + rail, 0.12, trimMat);
+  panel(left, right, top - rail, top, 0.12, trimMat);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(right - left, top - bottom - 2 * rail), glassMat);
+  glass.position.set(width / 2, (bottom + top) / 2, 0);
   bay.add(glass);
-  
   return bay;
 }
 
-// Build façade by splitting into bays
 function buildFacade(facadeWidth, floorHeight, hasDoor) {
   const facade = new THREE.Group();
-  const bayCount = Math.floor(facadeWidth / BAY_WIDTH);
-  const actualBayWidth = facadeWidth / bayCount;
-  const doorBay = hasDoor ? Math.floor(bayCount / 2) : -1;
-  
-  for (let i = 0; i < bayCount; i++) {
-    let bay;
-    if (i === doorBay) {
-      bay = createDoorBay(actualBayWidth, floorHeight);
-    } else {
-      bay = createWindowBay(actualBayWidth, floorHeight);
-    }
-    bay.position.x = i * actualBayWidth - facadeWidth / 2;
+  const count = Math.max(1, Math.floor(facadeWidth / 2));
+  const width = facadeWidth / count;
+  for (let i = 0; i < count; i++) {
+    const bay = createBay(width, floorHeight, hasDoor && i === Math.floor(count / 2));
+    bay.position.x = i * width - facadeWidth / 2;
     facade.add(bay);
   }
-  
   return facade;
 }
 \`\`\`

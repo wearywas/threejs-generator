@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { ModelError, requestModel as defaultRequestModel } from './providers.js'
-import { getAnthropicModelForTask } from '../src/config/llmConfig.js'
+import { DEFAULT_OPENAI_MODEL, getAnthropicModelForTask } from '../src/config/llmConfig.js'
 import { createCodexAdapter as defaultCreateCodexAdapter } from './codex/adapter.js'
 import { supportsCodexTask } from './codex/taskFormats.js'
 
@@ -85,7 +85,7 @@ export function createApi({ env = process.env, requestModel = defaultRequestMode
   }
   const modelFor = (provider, task) => provider === 'anthropic'
     ? getAnthropicModelForTask(task, env)
-    : env[`OPENAI_MODEL_${task.toUpperCase()}`] || env.OPENAI_MODEL || 'gpt-6-astra'
+    : env[`OPENAI_MODEL_${task.toUpperCase()}`] || env.OPENAI_MODEL || DEFAULT_OPENAI_MODEL
   const status = (session, includeCodex = true) => {
     const providers = Object.fromEntries(PROVIDERS.map(provider => [provider, {
       model: session.models[provider] || modelFor(provider, 'creative'),
